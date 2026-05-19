@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 智能文案工作台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>&#9997;</text></svg>">
+<style>
+/* ========== CSS Variables ========== */
+:root {
+  --bg: #f5f5f7;
+  --bg-card: #ffffff;
+  --bg-sidebar: #1a1a2e;
+  --text: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-sidebar: #e0e0e0;
+  --border: #e5e5e7;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+  --transition: 0.2s ease;
+}
+
+[data-theme="dark"] {
+  --bg: #0f0f1a;
+  --bg-card: #1a1a2e;
+  --bg-sidebar: #12122a;
+  --text: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --text-sidebar: #c0c0d0;
+  --border: #27272a;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-light: #1e1b4b;
+}
+
+/* ========== Reset ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; transition: background var(--transition), color var(--transition); }
+button { cursor: pointer; border: none; font-family: inherit; font-size: inherit; }
+input, textarea, select { font-family: inherit; font-size: inherit; }
+textarea { resize: vertical; }
+
+/* ========== Layout ========== */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 260px; background: var(--bg-sidebar); color: var(--text-sidebar);
+  display: flex; flex-direction: column; padding: 24px 0; flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 10;
+}
+
+.sidebar-logo { padding: 0 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px; }
+.sidebar-logo h1 { font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #6366f1, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.sidebar-logo p { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 4px; }
+
+.sidebar-nav { flex: 1; padding: 0 12px; }
+.sidebar-nav .nav-group { margin-bottom: 8px; }
+.sidebar-nav .nav-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.3); padding: 8px 12px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+  border-radius: var(--radius-sm); color: rgba(255,255,255,0.55); background: transparent;
+  transition: all var(--transition); font-size: 14px; text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(99,102,241,0.25); color: #a5b4fc; font-weight: 600; }
+.nav-item .nav-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+
+.sidebar-footer { padding: 16px 20px 0; border-top: 1px solid rgba(255,255,255,0.08); display: flex; gap: 8px; }
+.sidebar-footer button {
+  flex: 1; padding: 8px; border-radius: var(--radius-sm); font-size: 12px;
+  background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6);
+  transition: all var(--transition);
+}
+.sidebar-footer button:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+/* ========== Main ========== */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.header { padding: 16px 32px; background: var(--bg-card); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.header-title { font-size: 22px; font-weight: 700; }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+
+.btn {
+  padding: 8px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+  transition: all var(--transition); display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+.btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--border); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { color: var(--text); background: var(--bg); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+.content { flex: 1; padding: 24px 32px; overflow-y: auto; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ========== Cards ========== */
+.card { background: var(--bg-card); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px; }
+.card-header { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* ========== Form elements ========== */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text-secondary); }
+.form-input, .form-textarea, .form-select {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); transition: border var(--transition);
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+.form-textarea { min-height: 160px; line-height: 1.6; }
+
+.platform-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.platform-tag {
+  padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text-secondary);
+  transition: all var(--transition);
+}
+.platform-tag:hover { border-color: var(--primary); color: var(--primary); }
+.platform-tag.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+.result-box {
+  min-height: 160px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); line-height: 1.8; white-space: pre-wrap; word-break: break-word;
+}
+.result-box:empty::before { content: "AI 生成的内容将在这里显示..."; color: var(--text-secondary); opacity: 0.5; }
+.result-box.loading { display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+.result-box.loading::before { content: ""; }
+
+.spinner { width: 24px; height: 24px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+.spinner.show { display: block; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== Tool panels ========== */
+.tool-row { display: flex; gap: 16px; }
+.tool-row > * { flex: 1; }
+.tool-result { margin-top: 16px; text-align: center; }
+
+.qr-canvas { border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.preview-img { max-width: 100%; max-height: 300px; border-radius: var(--radius-sm); }
+
+.copy-btn { margin-top: 12px; }
+.action-row { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+
+/* ========== Modal ========== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+  display: none; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius); padding: 28px;
+  width: 520px; max-width: 90vw; max-height: 85vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.modal h3 { font-size: 18px; margin-bottom: 20px; }
+.modal .form-hint { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ========== Toast ========== */
+.toast-container { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  padding: 12px 20px; border-radius: var(--radius-sm); font-size: 14px; color: #fff;
+  animation: slideIn 0.3s ease; box-shadow: var(--shadow-lg);
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.info { background: var(--primary); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ========== Stats ========== */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--bg-card); border-radius: var(--radius); padding: 20px; text-align: center; border: 1px solid var(--border); }
+.stat-card .stat-icon { font-size: 28px; margin-bottom: 8px; }
+.stat-card .stat-value { font-size: 28px; font-weight: 700; color: var(--primary); }
+.stat-card .stat-label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .sidebar { width: 72px; }
+  .sidebar-logo h1, .sidebar-logo p, .nav-item span:not(.nav-icon), .nav-group-title, .sidebar-footer button span { display: none; }
+  .nav-item { justify-content: center; padding: 12px; }
+  .content { padding: 16px; }
+  .header { padding: 12px 16px; }
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="app">
+  <!-- ==================== Sidebar ==================== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>AI 文案工作台</h1>
+      <p>自媒体创作效率翻倍</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-group-title">AI 智能写作</div>
+        <button class="nav-item active" data-panel="generate"><span class="nav-icon">&#9997;</span> <span>文案生成</span></button>
+        <button class="nav-item" data-panel="rewrite"><span class="nav-icon">&#10000;</span> <span>改写润色</span></button>
+        <button class="nav-item" data-panel="translate"><span class="nav-icon">&#127760;</span> <span>AI 翻译</span></button>
+        <button class="nav-item" data-panel="summary"><span class="nav-icon">&#128196;</span> <span>智能摘要</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">实用工具箱</div>
+        <button class="nav-item" data-panel="qrcode"><span class="nav-icon">&#128311;</span> <span>二维码生成</span></button>
+        <button class="nav-item" data-panel="compress"><span class="nav-icon">&#128247;</span> <span>图片压缩</span></button>
+        <button class="nav-item" data-panel="diff"><span class="nav-icon">&#9878;</span> <span>文本对比</span></button>
+        <button class="nav-item" data-panel="count"><span class="nav-icon">&#35;</span> <span>字数统计</span></button>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button onclick="toggleTheme()" title="切换主题">&#9788; <span>主题</span></button>
+      <button onclick="openSettings()" title="API 设置">&#9881; <span>设置</span></button>
+    </div>
+  </aside>
+
+  <!-- ==================== Main ==================== -->
+  <main class="main">
+    <header class="header">
+      <h2 class="header-title" id="panelTitle">文案生成</h2>
+      <div class="header-actions">
+        <span style="font-size:12px;color:var(--text-secondary)" id="apiStatus">未配置API</span>
+        <button class="btn btn-sm btn-secondary" onclick="openSettings()">配置API</button>
+      </div>
+    </header>
+    <div class="content">
+
+      <!-- ========== 文案生成 ========== -->
+      <div class="panel active" id="panel-generate">
+        <div class="card">
+          <div class="card-header">&#127912; 选择文案风格</div>
+          <div class="platform-tags" id="platformTags">
+            <button class="platform-tag selected" data-platform="小红书">小红书</button>
+            <button class="platform-tag" data-platform="公众号">公众号</button>
+            <button class="platform-tag" data-platform="抖音">抖音脚本</button>
+            <button class="platform-tag" data-platform="知乎">知乎</button>
+            <button class="platform-tag" data-platform="微博">微博</button>
+            <button class="platform-tag" data-platform="朋友圈">朋友圈</button>
+            <button class="platform-tag" data-platform="产品文案">产品文案</button>
+            <button class="platform-tag" data-platform="广告语">广告语</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">描述你的需求</label>
+            <textarea class="form-textarea" id="genPrompt" placeholder="例如：推荐一款适合上班族的便携咖啡机，强调性价比和便捷性..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">关键词（可选）</label>
+            <input type="text" class="form-input" id="genKeywords" placeholder="咖啡机, 便携, 上班族, 性价比">
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="generateContent()">&#10024; 生成文案</button>
+            <span class="spinner" id="genSpinner"></span>
+          </div>
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label">生成结果</label>
+            <div class="result-box" id="genResult"></div>
+          </div>
+          <button class="btn btn-sm btn-secondary copy-btn" onclick="copyResult('genResult')" style="display:none" id="genCopyBtn">复制结果</button>
+        </div>
+      </div>
+
+      <!-- ========== 改写润色 ========== -->
+      <div class="panel" id="panel-rewrite">
+        <div class="card">
+          <div class="card-header">&#10000; 润色模式</div>
+          <div class="platform-tags" id="rewriteModes">
+            <button class="platform-tag selected" data-mode="润色">润色优化</button>
+            <button class="platform-tag" data-mode="扩写">扩写内容</button>
+            <button class="platform-tag" data-mode="缩写">精简缩写</button>
+            <button class="platform-tag" data-mode="口语化">口语化</button>
+            <button class="platform-tag" data-mode="正式化">正式文体</button>
+            <button class="platform-tag" data-mode="学术化">学术风格</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">原始文本</label>
+            <textarea class="form-textarea" id="rewriteInput" placeholder="粘贴需要改写的文本..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="rewriteContent()">&#10000; 开始改写</button>
+            <span class="spinner" id="rewriteSpinner"></span>
+          </div>
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label">改写结果</label>
+            <div class="result-box" id="rewriteResult"></div>
+          </div>
+          <button class="btn btn-sm btn-secondary copy-btn" onclick="copyResult('rewriteResult')" style="display:none" id="rewriteCopyBtn">复制结果</button>
+        </div>
+      </div>
+
+      <!-- ========== 翻译 ========== -->
+      <div class="panel" id="panel-translate">
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">源语言 / 目标语言</label>
+            <div class="tool-row">
+              <select class="form-select" id="transFrom">
+                <option value="auto">自动检测</option>
+                <option value="zh">中文</option>
+                <option value="en">英语</option>
+                <option value="ja">日语</option>
+                <option value="ko">韩语</option>
+                <option value="fr">法语</option>
+                <option value="de">德语</option>
+                <option value="es">西班牙语</option>
+                <option value="ru">俄语</option>
+                <option value="pt">葡萄牙语</option>
+                <option value="ar">阿拉伯语</option>
+              </select>
+              <span style="display:flex;align-items:center;color:var(--text-secondary)">→</span>
+              <select class="form-select" id="transTo">
+                <option value="zh">中文</option>
+                <option value="en" selected>英语</option>
+                <option value="ja">日语</option>
+                <option value="ko">韩语</option>
+                <option value="fr">法语</option>
+                <option value="de">德语</option>
+                <option value="es">西班牙语</option>
+                <option value="ru">俄语</option>
+                <option value="pt">葡萄牙语</option>
+                <option value="ar">阿拉伯语</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">待翻译文本</label>
+            <textarea class="form-textarea" id="transInput" placeholder="输入需要翻译的文本..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="translateContent()">&#127760; 翻译</button>
+            <span class="spinner" id="transSpinner"></span>
+          </div>
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label">翻译结果</label>
+            <div class="result-box" id="transResult"></div>
+          </div>
+          <button class="btn btn-sm btn-secondary copy-btn" onclick="copyResult('transResult')" style="display:none" id="transCopyBtn">复制结果</button>
+        </div>
+      </div>
+
+      <!-- ========== 摘要 ========== -->
+      <div class="panel" id="panel-summary">
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label">长文本内容</label>
+            <textarea class="form-textarea" id="summaryInput" placeholder="粘贴需要总结的长文本..."></textarea>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="summarizeContent()">&#128196; 生成摘要</button>
+            <span class="spinner" id="summarySpinner"></span>
+          </div>
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label">摘要结果</label>
+            <div class="result-box" id="summaryResult"></div>
+          </div>
+          <button class="btn btn-sm btn-secondary copy-btn" onclick="copyResult('summaryResult')" style="display:none" id="summaryCopyBtn">复制结果</button>
+        </div>
+      </div>
+
+      <!-- ========== 二维码生成 ========== -->
+      <div class="panel" id="panel-qrcode">
+        <div class="card">
+          <div class="card-header">&#128311; 二维码生成器</div>
+          <div class="tool-row">
+            <div class="form-group">
+              <label class="form-label">输入文本或网址</label>
+              <input type="text" class="form-input" id="qrText" placeholder="https://www.example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">尺寸</label>
+              <input type="range" id="qrSize" min="128" max="512" value="256" step="16" oninput="generateQR()">
+              <span style="font-size:12px;color:var(--text-secondary)" id="qrSizeLabel">256x256</span>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="generateQR()">生成二维码</button>
+          </div>
+          <div class="tool-result" id="qrResult"></div>
+        </div>
+      </div>
+
+      <!-- ========== 图片压缩 ========== -->
+      <div class="panel" id="panel-compress">
+        <div class="card">
+          <div class="card-header">&#128247; 图片压缩</div>
+          <div class="form-group">
+            <label class="form-label">选择图片</label>
+            <input type="file" accept="image/*" id="compressFile" onchange="previewImage()" style="display:block;margin-top:8px">
+          </div>
+          <div class="tool-row">
+            <div class="form-group">
+              <label class="form-label">压缩质量</label>
+              <input type="range" id="compressQuality" min="10" max="100" value="80" oninput="document.getElementById('qualityLabel').textContent=this.value+'%'">
+              <span style="font-size:12px;color:var(--text-secondary)" id="qualityLabel">80%</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">最大宽度 (像素)</label>
+              <input type="number" class="form-input" id="compressWidth" value="1920" min="100" max="8000">
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="compressImage()">压缩图片</button>
+          </div>
+          <div class="tool-result" id="compressResult"></div>
+        </div>
+      </div>
+
+      <!-- ========== 文本对比 ========== -->
+      <div class="panel" id="panel-diff">
+        <div class="card">
+          <div class="card-header">&#9878; 文本差异对比</div>
+          <div class="tool-row">
+            <div class="form-group">
+              <label class="form-label">原始文本</label>
+              <textarea class="form-textarea" id="diffOld" placeholder="粘贴原始文本..." style="min-height:200px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">新文本</label>
+              <textarea class="form-textarea" id="diffNew" placeholder="粘贴修改后的文本..." style="min-height:200px"></textarea>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" onclick="compareText()">对比差异</button>
+          </div>
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label">对比结果</label>
+            <div class="result-box" id="diffResult" style="line-height:2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== 字数统计 ========== -->
+      <div class="panel" id="panel-count">
+        <div class="card">
+          <div class="card-header">&#35; 字数统计</div>
+          <div class="form-group">
+            <label class="form-label">输入文本</label>
+            <textarea class="form-textarea" id="countInput" placeholder="输入文本..." oninput="countWords()"></textarea>
+          </div>
+          <div class="stats-grid" id="countStats">
+            <div class="stat-card"><div class="stat-icon">&#128220;</div><div class="stat-value" id="countChars">0</div><div class="stat-label">总字符数</div></div>
+            <div class="stat-card"><div class="stat-icon">&#128172;</div><div class="stat-value" id="countChinese">0</div><div class="stat-label">中文字数</div></div>
+            <div class="stat-card"><div class="stat-icon">&#128214;</div><div class="stat-value" id="countWords">0</div><div class="stat-label">英文单词数</div></div>
+            <div class="stat-card"><div class="stat-icon">&#128196;</div><div class="stat-value" id="countLines">0</div><div class="stat-label">行数</div></div>
+            <div class="stat-card"><div class="stat-icon">&#9201;</div><div class="stat-value" id="countRead">0</div><div class="stat-label">预计阅读时间(秒)</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== API Settings Modal ==================== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h3>&#9881; API 配置</h3>
+    <div class="form-group">
+      <label class="form-label">API 提供商</label>
+      <select class="form-select" id="apiProvider" onchange="onProviderChange()">
+        <option value="deepseek">DeepSeek（推荐，便宜好用）</option>
+        <option value="openai">OpenAI</option>
+        <option value="moonshot">Moonshot（月之暗面）</option>
+        <option value="zhipu">智谱 GLM</option>
+        <option value="qwen">通义千问</option>
+        <option value="custom">自定义端点</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">API Key</label>
+      <input type="password" class="form-input" id="apiKey" placeholder="sk-...">
+      <div class="form-hint">密钥仅存储在浏览器本地，不会上传到任何服务器</div>
+    </div>
+    <div class="form-group" id="customEndpointGroup" style="display:none">
+      <label class="form-label">自定义 API 端点</label>
+      <input type="text" class="form-input" id="customEndpoint" placeholder="https://api.example.com/v1/chat/completions">
+      <div class="form-hint">完整的 Chat Completions 端点 URL</div>
+    </div>
+    <div class="form-group" id="customModelGroup" style="display:none">
+      <label class="form-label">模型名称</label>
+      <input type="text" class="form-input" id="customModel" placeholder="your-model-name">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeSettings()">取消</button>
+      <button class="btn btn-danger btn-sm btn-ghost" onclick="clearSettings()" style="margin-right:auto">清除配置</button>
+      <button class="btn btn-primary" onclick="saveSettings()">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ==================== State ====================
+const API_CONFIGS = {
+  deepseek:   { endpoint: 'https://api.deepseek.com/v1/chat/completions', model: 'deepseek-chat' },
+  openai:     { endpoint: 'https://api.openai.com/v1/chat/completions',    model: 'gpt-3.5-turbo' },
+  moonshot:   { endpoint: 'https://api.moonshot.cn/v1/chat/completions',   model: 'moonshot-v1-8k' },
+  zhipu:      { endpoint: 'https://open.bigmodel.cn/api/paas/v4/chat/completions', model: 'glm-4' },
+  qwen:       { endpoint: 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', model: 'qwen-plus' },
+  custom:     { endpoint: '', model: '' }
+};
+
+let state = {
+  apiKey: localStorage.getItem('ai_wb_api_key') || '',
+  provider: localStorage.getItem('ai_wb_provider') || 'deepseek',
+  customEndpoint: localStorage.getItem('ai_wb_custom_endpoint') || '',
+  customModel: localStorage.getItem('ai_wb_custom_model') || '',
+  currentPanel: 'generate',
+  currentPlatform: '小红书',
+  currentMode: '润色'
+};
+
+function getEndpoint() {
+  if (state.provider === 'custom') return state.customEndpoint;
+  return API_CONFIGS[state.provider]?.endpoint || '';
+}
+
+function getModel() {
+  if (state.provider === 'custom') return state.customModel;
+  return API_CONFIGS[state.provider]?.model || '';
+}
+
+// ==================== Navigation ====================
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const panelId = item.dataset.panel;
+    document.getElementById('panel-' + panelId).classList.add('active');
+    document.getElementById('panelTitle').textContent = item.textContent.trim();
+    state.currentPanel = panelId;
+  });
+});
+
+// ==================== Platform tags ====================
+document.querySelectorAll('.platform-tag').forEach(tag => {
+  tag.addEventListener('click', function() {
+    const parent = this.parentElement;
+    parent.querySelectorAll('.platform-tag').forEach(t => t.classList.remove('selected'));
+    this.classList.add('selected');
+    if (parent.id === 'platformTags') {
+      state.currentPlatform = this.dataset.platform;
+    } else if (parent.id === 'rewriteModes') {
+      state.currentMode = this.dataset.mode;
+    }
+  });
+});
+
+// ==================== Theme ====================
+function toggleTheme() {
+  const current = document.body.dataset.theme;
+  document.body.dataset.theme = current === 'light' ? 'dark' : 'light';
+  localStorage.setItem('ai_wb_theme', document.body.dataset.theme);
+}
+(function initTheme() {
+  const saved = localStorage.getItem('ai_wb_theme') || 'light';
+  document.body.dataset.theme = saved;
+})();
+
+// ==================== Toast ====================
+function showToast(msg, type='info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+}
+
+// ==================== API Settings ====================
+function openSettings() {
+  document.getElementById('apiProvider').value = state.provider;
+  document.getElementById('apiKey').value = state.apiKey;
+  document.getElementById('customEndpoint').value = state.customEndpoint;
+  document.getElementById('customModel').value = state.customModel;
+  onProviderChange();
+  document.getElementById('settingsModal').classList.add('show');
+  updateApiStatus();
+}
+
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('show');
+}
+
+function onProviderChange() {
+  const provider = document.getElementById('apiProvider').value;
+  document.getElementById('customEndpointGroup').style.display = provider === 'custom' ? '' : 'none';
+  document.getElementById('customModelGroup').style.display = provider === 'custom' ? '' : 'none';
+}
+
+function saveSettings() {
+  state.provider = document.getElementById('apiProvider').value;
+  state.apiKey = document.getElementById('apiKey').value.trim();
+  state.customEndpoint = document.getElementById('customEndpoint').value.trim();
+  state.customModel = document.getElementById('customModel').value.trim();
+
+  localStorage.setItem('ai_wb_provider', state.provider);
+  localStorage.setItem('ai_wb_api_key', state.apiKey);
+  localStorage.setItem('ai_wb_custom_endpoint', state.customEndpoint);
+  localStorage.setItem('ai_wb_custom_model', state.customModel);
+
+  closeSettings();
+  updateApiStatus();
+  showToast('API 配置已保存', 'success');
+}
+
+function clearSettings() {
+  if (!confirm('确定要清除API配置吗？')) return;
+  state.apiKey = '';
+  state.provider = 'deepseek';
+  state.customEndpoint = '';
+  state.customModel = '';
+  localStorage.removeItem('ai_wb_api_key');
+  localStorage.removeItem('ai_wb_provider');
+  localStorage.removeItem('ai_wb_custom_endpoint');
+  localStorage.removeItem('ai_wb_custom_model');
+  document.getElementById('apiKey').value = '';
+  document.getElementById('apiProvider').value = 'deepseek';
+  onProviderChange();
+  updateApiStatus();
+  showToast('API 配置已清除', 'info');
+}
+
+function updateApiStatus() {
+  const el = document.getElementById('apiStatus');
+  if (state.apiKey) {
+    el.textContent = 'API 已配置';
+    el.style.color = 'var(--success)';
+  } else {
+    el.textContent = '未配置API';
+    el.style.color = 'var(--text-secondary)';
+  }
+}
+
+// ==================== AI API Call ====================
+async function callAI(systemPrompt, userMessage) {
+  if (!state.apiKey) {
+    showToast('请先配置 API Key', 'error');
+    openSettings();
+    return null;
+  }
+
+  const endpoint = getEndpoint();
+  const model = getModel();
+
+  if (!endpoint || !model) {
+    showToast('API 配置不完整，请检查设置', 'error');
+    return null;
+  }
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + state.apiKey
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userMessage }
+        ],
+        temperature: 0.8,
+        max_tokens: 2048
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.text();
+      let errMsg = '请求失败 (' + resp.status + ')';
+      try { const j = JSON.parse(err); errMsg = j.error?.message || errMsg; } catch(e) {}
+      if (resp.status === 401) errMsg = 'API Key 无效，请检查设置';
+      if (resp.status === 429) errMsg = '请求过于频繁，请稍后再试';
+      throw new Error(errMsg);
+    }
+
+    const data = await resp.json();
+    return data.choices?.[0]?.message?.content || '';
+  } catch (e) {
+    showToast(e.message, 'error');
+    return null;
+  }
+}
+
+// ==================== 文案生成 ====================
+async function generateContent() {
+  const prompt = document.getElementById('genPrompt').value.trim();
+  const keywords = document.getElementById('genKeywords').value.trim();
+  const platform = state.currentPlatform;
+
+  if (!prompt) { showToast('请输入需求描述', 'error'); return; }
+
+  const resultBox = document.getElementById('genResult');
+  const spinner = document.getElementById('genSpinner');
+  const copyBtn = document.getElementById('genCopyBtn');
+
+  resultBox.textContent = '';
+  resultBox.classList.add('loading');
+  spinner.classList.add('show');
+  copyBtn.style.display = 'none';
+
+  let systemP = `你是一个专业的${platform}文案写手。根据用户需求生成高质量的${platform}文案。要求：
+- 语气和风格符合${platform}平台调性
+- 内容有吸引力，能抓住读者注意力
+- 适当使用emoji提升可读性
+- 如果适用，添加合适的标签/话题`;
+
+  if (keywords) {
+    systemP += `\n- 自然融入这些关键词：${keywords}`;
+  }
+
+  const result = await callAI(systemP, `请帮我写一篇${platform}文案，需求：${prompt}`);
+
+  resultBox.classList.remove('loading');
+  spinner.classList.remove('show');
+
+  if (result) {
+    resultBox.textContent = result;
+    copyBtn.style.display = '';
+  } else {
+    resultBox.textContent = '';
+  }
+}
+
+// ==================== 改写润色 ====================
+async function rewriteContent() {
+  const input = document.getElementById('rewriteInput').value.trim();
+  const mode = state.currentMode;
+  if (!input) { showToast('请输入待改写的文本', 'error'); return; }
+
+  const resultBox = document.getElementById('rewriteResult');
+  const spinner = document.getElementById('rewriteSpinner');
+  const copyBtn = document.getElementById('rewriteCopyBtn');
+
+  resultBox.textContent = '';
+  resultBox.classList.add('loading');
+  spinner.classList.add('show');
+  copyBtn.style.display = 'none';
+
+  const modePrompts = {
+    '润色': '对以下文本进行润色优化，提升表达质量，保持原意不变',
+    '扩写': '对以下文本进行扩写，丰富细节和内容，保持原意不变',
+    '缩写': '对以下文本进行精简缩写，保留核心信息',
+    '口语化': '将以下文本改写为口语化风格，像朋友聊天一样自然',
+    '正式化': '将以下文本改写为正式文体风格，适合商务场合',
+    '学术化': '将以下文本改写为学术论文风格'
+  };
+
+  const result = await callAI('你是一个专业的文字编辑，以' + mode + '的方式处理文本。直接输出处理结果，不要添加解释。', modePrompts[mode] + '：\n\n' + input);
+
+  resultBox.classList.remove('loading');
+  spinner.classList.remove('show');
+
+  if (result) {
+    resultBox.textContent = result;
+    copyBtn.style.display = '';
+  }
+}
+
+// ==================== 翻译 ====================
+async function translateContent() {
+  const input = document.getElementById('transInput').value.trim();
+  const from = document.getElementById('transFrom').value;
+  const to = document.getElementById('transTo').value;
+  if (!input) { showToast('请输入待翻译的文本', 'error'); return; }
+
+  const resultBox = document.getElementById('transResult');
+  const spinner = document.getElementById('transSpinner');
+  const copyBtn = document.getElementById('transCopyBtn');
+
+  resultBox.textContent = '';
+  resultBox.classList.add('loading');
+  spinner.classList.add('show');
+  copyBtn.style.display = 'none';
+
+  const langNames = { zh:'中文', en:'英语', ja:'日语', ko:'韩语', fr:'法语', de:'德语', es:'西班牙语', ru:'俄语', pt:'葡萄牙语', ar:'阿拉伯语', auto:'自动检测' };
+  const fromName = langNames[from] || from;
+  const toName = langNames[to] || to;
+
+  const result = await callAI(
+    '你是一个专业翻译。将用户输入的文本从' + fromName + '翻译为' + toName + '。只输出翻译结果，不要添加任何解释。保持原文的格式和分段。',
+    input
+  );
+
+  resultBox.classList.remove('loading');
+  spinner.classList.remove('show');
+
+  if (result) {
+    resultBox.textContent = result;
+    copyBtn.style.display = '';
+  }
+}
+
+// ==================== 摘要 ====================
+async function summarizeContent() {
+  const input = document.getElementById('summaryInput').value.trim();
+  if (!input) { showToast('请输入待总结的文本', 'error'); return; }
+
+  const resultBox = document.getElementById('summaryResult');
+  const spinner = document.getElementById('summarySpinner');
+  const copyBtn = document.getElementById('summaryCopyBtn');
+
+  resultBox.textContent = '';
+  resultBox.classList.add('loading');
+  spinner.classList.add('show');
+  copyBtn.style.display = 'none';
+
+  const result = await callAI(
+    '你是一个专业的文本分析助手。对用户提供的文本生成简洁摘要，包括：\n1. 核心要点（3-5条）\n2. 一句话总结\n只输出摘要内容。',
+    input
+  );
+
+  resultBox.classList.remove('loading');
+  spinner.classList.remove('show');
+
+  if (result) {
+    resultBox.textContent = result;
+    copyBtn.style.display = '';
+  }
+}
+
+// ==================== QR Code ====================
+function generateQR() {
+  const text = document.getElementById('qrText').value.trim() || 'https://www.example.com';
+  const size = parseInt(document.getElementById('qrSize').value);
+  document.getElementById('qrSizeLabel').textContent = size + 'x' + size;
+
+  const container = document.getElementById('qrResult');
+  container.innerHTML = '';
+
+  // Using free QR Code API
+  const img = document.createElement('img');
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=' + size + 'x' + size + '&data=' + encodeURIComponent(text);
+  img.className = 'qr-canvas';
+  img.style.width = size + 'px';
+  img.style.height = size + 'px';
+  img.onload = () => container.appendChild(img);
+  img.onerror = () => { container.innerHTML = '<p style="color:var(--text-secondary)">二维码生成失败，请检查输入</p>'; };
+
+  container.innerHTML = '<p style="color:var(--text-secondary)">正在生成...</p>';
+  setTimeout(() => {
+    if (!container.querySelector('img')) {
+      container.innerHTML = '';
+      container.appendChild(img);
+    }
+  }, 100);
+}
+
+// ==================== Image Compression ====================
+let compressOriginalFile = null;
+
+function previewImage() {
+  const file = document.getElementById('compressFile').files[0];
+  if (!file) return;
+  compressOriginalFile = file;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const container = document.getElementById('compressResult');
+    container.innerHTML = '<p style="margin-bottom:8px;color:var(--text-secondary)">原始大小: <strong>' + formatBytes(file.size) + '</strong></p>';
+    const img = document.createElement('img');
+    img.src = e.target.result;
+    img.className = 'preview-img';
+    container.appendChild(img);
+  };
+  reader.readAsDataURL(file);
+}
+
+function compressImage() {
+  if (!compressOriginalFile) { showToast('请先选择图片', 'error'); return; }
+
+  const quality = parseInt(document.getElementById('compressQuality').value) / 100;
+  const maxWidth = parseInt(document.getElementById('compressWidth').value);
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      canvas.toBlob(function(blob) {
+        const container = document.getElementById('compressResult');
+        const savings = ((1 - blob.size / compressOriginalFile.size) * 100).toFixed(1);
+        container.innerHTML = '';
+        const info = document.createElement('p');
+        info.style.marginBottom = '8px';
+        info.innerHTML = '压缩后大小: <strong>' + formatBytes(blob.size) + '</strong> (节省 ' + savings + '%)';
+        container.appendChild(info);
+
+        const previewImg = document.createElement('img');
+        previewImg.src = URL.createObjectURL(blob);
+        previewImg.className = 'preview-img';
+        container.appendChild(previewImg);
+
+        const downloadBtn = document.createElement('button');
+        downloadBtn.className = 'btn btn-sm btn-primary';
+        downloadBtn.style.marginTop = '12px';
+        downloadBtn.textContent = '下载压缩后的图片';
+        downloadBtn.onclick = function() {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'compressed_' + compressOriginalFile.name;
+          a.click();
+        };
+        container.appendChild(downloadBtn);
+
+        showToast('压缩完成，节省 ' + savings + '%', 'success');
+      }, compressOriginalFile.type || 'image/jpeg', quality);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(compressOriginalFile);
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(2) + ' MB';
+}
+
+// ==================== Text Diff ====================
+function compareText() {
+  const oldText = document.getElementById('diffOld').value;
+  const newText = document.getElementById('diffNew').value;
+  const resultBox = document.getElementById('diffResult');
+
+  if (!oldText && !newText) { showToast('请输入文本', 'error'); return; }
+  if (oldText === newText) { resultBox.innerHTML = '<span style="color:var(--text-secondary)">两个文本完全相同</span>'; return; }
+
+  const oldLines = oldText.split('\n');
+  const newLines = newText.split('\n');
+  const maxLen = Math.max(oldLines.length, newLines.length);
+  let html = '';
+
+  for (let i = 0; i < maxLen; i++) {
+    const oldL = oldLines[i] || '';
+    const newL = newLines[i] || '';
+    if (oldL === newL) {
+      if (oldL) html += '<span>' + escapeHtml(oldL) + '</span>\n';
+      else html += '\n';
+    } else {
+      if (oldL) html += '<span style="background:#fecaca;color:#991b1b">− ' + escapeHtml(oldL) + '</span>\n';
+      if (newL) html += '<span style="background:#bbf7d0;color:#166534">+ ' + escapeHtml(newL) + '</span>\n';
+    }
+  }
+
+  resultBox.innerHTML = html || '<span style="color:var(--text-secondary)">无差异</span>';
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ==================== Word Count ====================
+function countWords() {
+  const text = document.getElementById('countInput').value;
+  document.getElementById('countChars').textContent = text.length;
+  document.getElementById('countChinese').textContent = (text.match(/[一-鿿]/g) || []).length;
+  document.getElementById('countWords').textContent = (text.match(/[a-zA-Z]+/g) || []).length;
+  document.getElementById('countLines').textContent = text ? text.split('\n').length : 0;
+  const words = text.split(/\s+/).filter(w => w.length > 0).length;
+  document.getElementById('countRead').textContent = Math.max(1, Math.ceil(words / 3));
+}
+
+// ==================== Utility ====================
+function copyResult(id) {
+  const el = document.getElementById(id);
+  const text = el.textContent || el.innerText;
+  if (!text) { showToast('没有可复制的内容', 'error'); return; }
+  navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板', 'success'));
+}
+
+// ==================== Init ====================
+updateApiStatus();
+document.getElementById('qrText').addEventListener('keydown', e => { if (e.key === 'Enter') generateQR(); });
+document.getElementById('countInput').addEventListener('input', countWords);
+</script>
+</body>
+</html>

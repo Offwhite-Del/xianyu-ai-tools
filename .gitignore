@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+xianyu_user_data/
+bot_log.txt
+delivered_orders.txt
+*.log

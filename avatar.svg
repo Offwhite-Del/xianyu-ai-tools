@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#667eea"/>
+      <stop offset="100%" style="stop-color:#764ba2"/>
+    </linearGradient>
+    <linearGradient id="text" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff"/>
+      <stop offset="100%" style="stop-color:#e0e0ff"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- 圆形背景 -->
+  <circle cx="200" cy="200" r="200" fill="#1a1a2e"/>
+
+  <!-- 外圈渐变环 -->
+  <circle cx="200" cy="200" r="190" fill="none" stroke="url(#bg)" stroke-width="6" opacity="0.6"/>
+
+  <!-- 电路板纹理 -->
+  <g opacity="0.08" stroke="#a78bfa" stroke-width="1.5" fill="none">
+    <path d="M 40,120 L 120,120 L 120,160 L 160,160"/>
+    <path d="M 360,140 L 320,140 L 280,100"/>
+    <path d="M 60,280 L 100,280 L 100,320"/>
+    <path d="M 340,300 L 300,300 L 260,260 L 260,240"/>
+    <path d="M 200,20 L 200,60"/>
+    <path d="M 200,380 L 200,340"/>
+    <circle cx="120" cy="160" r="3" fill="#a78bfa"/>
+    <circle cx="280" cy="100" r="3" fill="#a78bfa"/>
+    <circle cx="100" cy="320" r="3" fill="#a78bfa"/>
+    <circle cx="260" cy="240" r="3" fill="#a78bfa"/>
+  </g>
+
+  <!-- 科技网格点阵 -->
+  <g opacity="0.06" fill="#667eea">
+    <circle cx="60" cy="60" r="2"/>
+    <circle cx="100" cy="60" r="2"/>
+    <circle cx="140" cy="60" r="2"/>
+    <circle cx="340" cy="60" r="2"/>
+    <circle cx="340" cy="100" r="2"/>
+    <circle cx="60" cy="340" r="2"/>
+    <circle cx="340" cy="340" r="2"/>
+    <circle cx="340" cy="300" r="2"/>
+  </g>
+
+  <!-- 中心 AI 字母 -->
+  <text x="200" y="235" text-anchor="middle" fill="url(#text)" font-family="Arial,Helvetica,sans-serif" font-size="160" font-weight="900" letter-spacing="-8" filter="url(#glow)">AI</text>
+
+  <!-- 底部装饰线 -->
+  <line x1="100" y1="280" x2="300" y2="280" stroke="url(#bg)" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+</svg>
